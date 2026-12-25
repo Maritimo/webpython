@@ -4,5 +4,17 @@
     "etiqueta": "Fundamentos",
     "descripcion": "Descubre los orígenes del lenguaje creado por Guido van Rossum, su filosofía de diseño y por qué domina el desarrollo moderno.",
     "enlace": "historia-python.html"
+  },
+  {
+    "nombre": "Instalación, Modo Portable y Entornos (IDEs)",
+    "etiqueta": "Configuración",
+    "descripcion": "Guía completa para instalar Python en Windows, Linux y macOS, versión portable, gestión de paquetes con pip y mejores editores.",
+    "enlace": "instalacion-entorno.html"
+  },
+  {
+    "nombre": "Comunicación TCP Cliente-Servidor con Comandos",
+    "etiqueta": "Redes",
+    "descripcion": "Aprende a crear sockets TCP en Python con un servidor multicomando y un cliente interactivo listo para ejecutar.",
+    "enlace": "tcp-cliente-servidor.html"
   }
 ]

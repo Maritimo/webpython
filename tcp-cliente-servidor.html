@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comunicación TCP Cliente-Servidor | Jem-Alchemist</title>
+    <style>
+        :root {
+            --bg-dark: #070b14;
+            --card-bg: rgba(16, 26, 48, 0.75);
+            --metallic-blue: #38bdf8;
+            --metallic-gradient: linear-gradient(135deg, #e0f2fe 0%, #38bdf8 50%, #0284c7 100%);
+            --border-glow: rgba(56, 189, 248, 0.3);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --code-bg: #03060c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(2, 132, 199, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(56, 189, 248, 0.1) 0%, transparent 40%);
+            color: var(--text-main);
+            line-height: 1.7;
+            padding: 2rem;
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            display: inline-block;
+            color: var(--metallic-blue);
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            transition: transform 0.2s;
+        }
+
+        .back-btn:hover {
+            transform: translateX(-4px);
+        }
+
+        header h1 {
+            background: var(--metallic-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .section-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--metallic-gradient);
+            opacity: 0.7;
+        }
+
+        h2 {
+            color: var(--metallic-blue);
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+            padding-bottom: 0.5rem;
+        }
+
+        p, li {
+            color: #cbd5e1;
+            margin-bottom: 0.8rem;
+        }
+
+        ul {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        code.inline {
+            background: rgba(56, 189, 248, 0.15);
+            color: #7dd3fc;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0a1120;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+            padding: 0.6rem 1rem;
+            margin-top: 1rem;
+        }
+
+        .file-name {
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+            color: var(--metallic-blue);
+            font-weight: bold;
+        }
+
+        .copy-btn {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--metallic-blue);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--metallic-blue);
+            color: #070b14;
+            font-weight: bold;
+        }
+
+        pre {
+            background: var(--code-bg);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 0 0 8px 8px;
+            padding: 1.2rem;
+            overflow-x: auto;
+            margin-bottom: 1.2rem;
+            color: #e2e8f0;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .cmd-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        .cmd-table th, .cmd-table td {
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+        }
+
+        .cmd-table th {
+            color: var(--metallic-blue);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="back-btn">&larr; Volver al índice de proyectos</a>
+
+    <header>
+        <h1>Comunicación TCP Cliente-Servidor</h1>
+        <p>Implementación práctica de sockets en Python utilizando únicamente la librería estándar (<code class="inline">socket</code>) para procesar múltiples comandos en red.</p>
+    </header>
+
+    <!-- EXPLICACIÓN -->
+    <section class="section-box">
+        <h2>1. ¿Cómo funciona la arquitectura TCP?</h2>
+        <p>El protocolo <strong>TCP (Transmission Control Protocol)</strong> garantiza que los datos enviados entre dos programas lleguen completos y en el orden correcto. En Python usamos el módulo nativo <code class="inline">socket</code>:</p>
+        <ul>
+            <li><strong>Servidor:</strong> Abre un puerto (ej. <code class="inline">5000</code>), escucha conexiones entrantes (<code class="inline">listen()</code>), acepta a un cliente (<code class="inline">accept()</code>) y entra en un bucle leyendo comandos.</li>
+            <li><strong>Cliente:</strong> Se conecta a la dirección IP y puerto del servidor (<code class="inline">connect()</code>), envía texto codificado en UTF-8 y muestra la respuesta.</li>
+        </ul>
+
+        <table class="cmd-table">
+            <thead>
+                <tr>
+                    <th>Comando</th>
+                    <th>Descripción de la respuesta del servidor</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code class="inline">AYUDA</code></td>
+                    <td>Muestra la lista de comandos disponibles.</td>
+                </tr>
+                <tr>
+                    <td><code class="inline">HORA</code></td>
+                    <td>Devuelve la fecha y hora exacta del servidor.</td>
+                </tr>
+                <tr>
+                    <td><code class="inline">SISTEMA</code></td>
+                    <td>Informa sobre el sistema operativo y arquitectura donde corre el servidor.</td>
+                </tr>
+                <tr>
+                    <td><code class="inline">ECO &lt;texto&gt;</code></td>
+                    <td>Devuelve el mismo mensaje en mayúsculas (ej. <code class="inline">ECO hola mundo</code>).</td>
+                </tr>
+                <tr>
+                    <td><code class="inline">SALIR</code></td>
+                    <td>Cierra la sesión del cliente de forma ordenada.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- CÓDIGO SERVIDOR -->
+    <section class="section-box">
+        <h2>2. Código del Servidor (<code class="inline">servidor.py</code>)</h2>
+        <p>Este script gestiona la lógica de comandos y mantiene la conexión activa hasta que el cliente envíe <code class="inline">SALIR</code>.</p>
+
+        <div class="code-header">
+            <span class="file-name">servidor.py</span>
+            <button class="copy-btn" onclick="copiarCodigo('code-server', this)">Copiar código</button>
+        </div>
+        <pre id="code-server">import socket
+import datetime
+import platform
+
+HOST = '127.0.0.1'  # Localhost (usar '0.0.0.0' para aceptar conexiones de toda la red)
+PUERTO = 5000
+
+def procesar_comando(mensaje):
+    partes = mensaje.strip().split(" ", 1)
+    comando = partes[0].upper()
+    argumento = partes[1] if len(partes) > 1 else ""
+
+    if comando == "AYUDA":
+        return "Comandos disponibles: HORA | SISTEMA | ECO <texto> | SALIR"
+    elif comando == "HORA":
+        ahora = datetime.datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+        return f"Fecha y hora del servidor: {ahora}"
+    elif comando == "SISTEMA":
+        info = f"{platform.system()} {platform.release()} ({platform.machine()})"
+        return f"Servidor ejecutándose en: {info}"
+    elif comando == "ECO":
+        return f"ECO: {argumento.upper()}" if argumento else "Uso: ECO <mensaje>"
+    elif comando == "SALIR":
+        return "Desconectando... ¡Hasta pronto!"
+    else:
+        return f"Comando '{comando}' no reconocido. Escribe AYUDA."
+
+def iniciar_servidor():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        # Permite reutilizar el puerto inmediatamente tras cerrar el servidor
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        s.bind((HOST, PUERTO))
+        s.listen()
+        print(f"[*] Servidor TCP escuchando en {HOST}:{PUERTO}...")
+
+        while True:
+            conn, addr = s.accept()
+            with conn:
+                print(f"[+] Cliente conectado desde {addr}")
+                conn.sendall("Bienvenido al Servidor Jem-Alchemist. Escribe AYUDA.\n".encode('utf-8'))
+                
+                while True:
+                    datos = conn.recv(1024)
+                    if not datos:
+                        break
+                    
+                    mensaje = datos.decode('utf-8').strip()
+                    print(f"[{addr[0]}] Comando recibido: {mensaje}")
+                    
+                    respuesta = procesar_comando(mensaje)
+                    conn.sendall((respuesta + "\n").encode('utf-8'))
+                    
+                    if mensaje.upper() == "SALIR":
+                        print(f"[-] Cliente {addr} desconectado.")
+                        break
+
+if __name__ == "__main__":
+    iniciar_servidor()</pre>
+    </section>
+
+    <!-- CÓDIGO CLIENTE -->
+    <section class="section-box">
+        <h2>3. Código del Cliente (<code class="inline">cliente.py</code>)</h2>
+        <p>Abre una segunda terminal y ejecuta este archivo para interactuar con el servidor.</p>
+
+        <div class="code-header">
+            <span class="file-name">cliente.py</span>
+            <button class="copy-btn" onclick="copiarCodigo('code-client', this)">Copiar código</button>
+        </div>
+        <pre id="code-client">import socket
+
+HOST = '127.0.0.1'  # Debe coincidir con la IP del servidor
+PUERTO = 5000
+
+def iniciar_cliente():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        try:
+            s.connect((HOST, PUERTO))
+            # Recibir mensaje de bienvenida
+            bienvenida = s.recv(1024).decode('utf-8')
+            print(bienvenida.strip())
+
+            while True:
+                comando = input("\nIngresa comando > ").strip()
+                if not comando:
+                    continue
+
+                s.sendall(comando.encode('utf-8'))
+                respuesta = s.recv(1024).decode('utf-8')
+                print(f"Servidor: {respuesta.strip()}")
+
+                if comando.upper() == "SALIR":
+                    break
+
+        except ConnectionRefusedError:
+            print("[!] Error: No se pudo conectar. Asegúrate de que servidor.py esté ejecutándose.")
+
+if __name__ == "__main__":
+    iniciar_cliente()</pre>
+    </section>
+
+    <script>
+        function copiarCodigo(elementId, btn) {
+            const texto = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(texto).then(() => {
+                const textoOriginal = btn.innerText;
+                btn.innerText = "¡Copiado!";
+                setTimeout(() => {
+                    btn.innerText = textoOriginal;
+                }, 2000);
+            });
+        }
+    </script>
+
+</body>
+</html>

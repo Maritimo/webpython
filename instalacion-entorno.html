@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instalación y Entornos | Jem-Alchemist</title>
+    <style>
+        :root {
+            --bg-dark: #070b14;
+            --card-bg: rgba(16, 26, 48, 0.75);
+            --metallic-blue: #38bdf8;
+            --metallic-gradient: linear-gradient(135deg, #e0f2fe 0%, #38bdf8 50%, #0284c7 100%);
+            --border-glow: rgba(56, 189, 248, 0.3);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --code-bg: #03060c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(2, 132, 199, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(56, 189, 248, 0.1) 0%, transparent 40%);
+            color: var(--text-main);
+            line-height: 1.7;
+            padding: 2rem;
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            display: inline-block;
+            color: var(--metallic-blue);
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            transition: transform 0.2s;
+        }
+
+        .back-btn:hover {
+            transform: translateX(-4px);
+        }
+
+        header h1 {
+            background: var(--metallic-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.6rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .section-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--metallic-gradient);
+            opacity: 0.7;
+        }
+
+        h2 {
+            color: var(--metallic-blue);
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            color: #e0f2fe;
+            font-size: 1.2rem;
+            margin-top: 1.4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p, li {
+            color: #cbd5e1;
+            margin-bottom: 0.8rem;
+        }
+
+        ul {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        a.ext-link {
+            color: var(--metallic-blue);
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px dashed var(--metallic-blue);
+        }
+
+        a.ext-link:hover {
+            color: #e0f2fe;
+            border-bottom-style: solid;
+        }
+
+        pre {
+            background: var(--code-bg);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 8px;
+            padding: 1rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+            color: #7dd3fc;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.95rem;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1rem;
+        }
+
+        .mini-card {
+            background: rgba(7, 11, 20, 0.6);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 12px;
+            padding: 1.2rem;
+        }
+
+        .mini-card h4 {
+            color: #ffffff;
+            margin-bottom: 0.4rem;
+            font-size: 1.1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--metallic-blue);
+            margin-bottom: 0.6rem;
+            font-weight: bold;
+        }
+
+        .warning-note {
+            background: rgba(2, 132, 199, 0.15);
+            border-left: 4px solid var(--metallic-blue);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1rem 0;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="back-btn">&larr; Volver al índice de proyectos</a>
+
+    <header>
+        <h1>Instalación, Portable y Entornos</h1>
+        <p>Todo lo necesario para preparar tu laboratorio de Python en cualquier sistema operativo, llevarlo en un USB y elegir tu editor ideal.</p>
+    </header>
+
+    <!-- SECCIÓN 1: INSTALACIÓN POR SO -->
+    <section class="section-box">
+        <h2>1. Instalación por Sistema Operativo</h2>
+        <p>Descarga siempre el instalador oficial desde <a href="https://python.org" target="_blank" class="ext-link">python.org/downloads</a>.</p>
+
+        <h3>🪟 Windows</h3>
+        <ul>
+            <li>Descarga el <strong>Windows installer (64-bit)</strong> desde la web oficial.</li>
+            <li><strong>¡Paso crítico!</strong> En la primera pantalla del instalador, marca la casilla inferior: <code>Add python.exe to PATH</code>.</li>
+            <li>Haz clic en <em>Install Now</em> y verifica en la terminal (CMD o PowerShell):</li>
+        </ul>
+        <pre>python --version</pre>
+
+        <h3>🐧 Linux (Ubuntu / Debian / Fedora)</h3>
+        <p>La mayoría de distribuciones ya incluyen Python 3, pero suele faltar el gestor de paquetes y entornos virtuales. Instálalo desde la terminal:</p>
+        <pre># En Ubuntu / Debian:
+sudo apt update && sudo apt install python3 python3-pip python3-venv -y
+
+# En Fedora:
+sudo dnf install python3 python3-pip -y</pre>
+
+        <h3>🍎 macOS</h3>
+        <ul>
+            <li><strong>Opción A (Oficial):</strong> Descarga el instalador <code>.pkg</code> universal desde <a href="https://python.org" target="_blank" class="ext-link">Python para macOS</a> y sigue los pasos.</li>
+            <li><strong>Opción B (Con Homebrew):</strong> Si usas el gestor <a href="https://brew.sh" target="_blank" class="ext-link">Homebrew</a>, ejecuta en la terminal:</li>
+        </ul>
+        <pre>brew install python</pre>
+    </section>
+
+    <!-- SECCIÓN 2: PYTHON PORTABLE -->
+    <section class="section-box">
+        <h2>2. Python Portable (Sin instalar, ideal para USB)</h2>
+        <p>Si necesitas ejecutar Python en ordenadores sin permisos de administrador o llevar tu entorno en una memoria USB:</p>
+        
+        <div class="grid-cards">
+            <div class="mini-card">
+                <span class="badge">Recomendado Windows</span>
+                <h4>WinPython</h4>
+                <p>Distribución completa y portable para Windows que ya incluye <code>pip</code>, librerías científicas y editores listos para usar sin tocar el registro del sistema.</p>
+                <a href="https://github.io" target="_blank" class="ext-link">Descargar WinPython &rarr;</a>
+            </div>
+            <div class="mini-card">
+                <span class="badge">Multiplataforma</span>
+                <h4>Python Embeddable / Conda</h4>
+                <p>En <a href="https://python.org" target="_blank" class="ext-link">python.org</a> puedes bajar el paquete <em>Windows embeddable package (zip)</em>, descomprimirlo en un USB y ejecutar <code>python.exe</code> directamente.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 3: PIP Y ALTERNATIVAS -->
+    <section class="section-box">
+        <h2>3. Gestión de Paquetes: PIP y Alternativas</h2>
+        <p><strong>PIP</strong> (<em>Pip Installs Packages</em>) es el gestor oficial que descarga e instala librerías creadas por la comunidad desde el repositorio <a href="https://pypi.org" target="_blank" class="ext-link">PyPI.org</a>.</p>
+
+        <h3>Comandos esenciales de PIP</h3>
+        <pre># Instalar una librería (ej. requests para peticiones web)
+pip install requests
+
+# Ver librerías instaladas
+pip list
+
+# Actualizar una librería / Desinstalar
+pip install --upgrade requests
+pip uninstall requests
+
+# Guardar dependencias de un proyecto y replicarlas en otro PC
+pip freeze > requirements.txt
+pip install -r requirements.txt</pre>
+
+        <div class="warning-note">
+            <strong>Buenas prácticas (Entornos Virtuales):</strong> Antes de instalar librerías con <code>pip</code>, crea un entorno aislado para cada proyecto con <code>python -m venv env</code> y actívalo. Así evitarás conflictos de versiones.
+        </div>
+
+        <h3>Alternativas modernas a PIP</h3>
+        <ul>
+            <li><strong><a href="https://astral.sh" target="_blank" class="ext-link">uv (por Astral)</a>:</strong> Escrito en Rust, es entre 10 y 100 veces más rápido que <code>pip</code> y gestiona versiones de Python y entornos virtuales en un solo comando.</li>
+            <li><strong><a href="https://python-poetry.org" target="_blank" class="ext-link">Poetry</a>:</strong> Muy popular en desarrollo profesional para empaquetar proyectos y resolver dependencias complejas de forma estricta.</li>
+            <li><strong><a href="https://conda.io" target="_blank" class="ext-link">Miniconda / Anaconda</a>:</strong> El estándar en Ciencia de Datos e IA; instala tanto paquetes de Python como dependencias binarias externas (C/C++).</li>
+        </ul>
+    </section>
+
+    <!-- SECCIÓN 4: IDEs Y EDITORES -->
+    <section class="section-box">
+        <h2>4. IDEs y Editores de Código Recomendados</h2>
+        <p>Puedes escribir Python en cualquier editor de texto, pero usar un IDE (Entorno de Desarrollo Integrado) multiplicará tu productividad:</p>
+
+        <div class="grid-cards">
+            <div class="mini-card">
+                <span class="badge">Principiantes</span>
+                <h4>Thonny</h4>
+                <p>Ligero, sencillo y ya trae su propio Python integrado. Ideal para aprender porque permite ver paso a paso cómo cambian las variables en memoria.</p>
+                <a href="https://thonny.org" target="_blank" class="ext-link">Descargar Thonny &rarr;</a>
+            </div>
+
+            <div class="mini-card">
+                <span class="badge">Profesional</span>
+                <h4>PyCharm</h4>
+                <p>Creado por JetBrains específicamente para Python. Autocompletado inteligente, depurador avanzado y gestión visual de entornos. Tiene edición <em>Community</em> gratuita.</p>
+                <a href="https://jetbrains.com" target="_blank" class="ext-link">Descargar PyCharm &rarr;</a>
+            </div>
+
+            <div class="mini-card">
+                <span class="badge">Versátil / Estándar</span>
+                <h4>Visual Studio Code</h4>
+                <p>Editor gratuito de Microsoft. Ultra rápido y personalizable; solo necesitas instalar la extensión oficial de <em>Python</em> para convertirlo en un IDE completo.</p>
+                <a href="https://visualstudio.com" target="_blank" class="ext-link">Descargar VS Code &rarr;</a>
+            </div>
+
+            <div class="mini-card">
+                <span class="badge">Datos e Investigación</span>
+                <h4>Jupyter Lab / Notebook</h4>
+                <p>Permite ejecutar código por celdas interactivas mezclando texto, fórmulas y gráficos en el navegador. Se instala con <code>pip install jupyterlab</code>.</p>
+                <a href="https://jupyter.org" target="_blank" class="ext-link">Ir a Jupyter.org &rarr;</a>
+            </div>
+        </div>
+    </section>
+
+</body>
+</html>
