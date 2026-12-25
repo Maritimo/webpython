@@ -22,5 +22,17 @@
     "etiqueta": "Práctica",
     "descripcion": "Escribe, modifica y ejecuta código Python directamente en tu navegador con ejemplos listos para probar.",
     "enlace": "consola-python.html"
+  },
+  {
+    "nombre": "Automatización: Organizador de Archivos",
+    "etiqueta": "Automatización",
+    "descripcion": "Crea un script capaz de ordenar automáticamente carpetas desordenadas clasificando documentos, imágenes y vídeos.",
+    "enlace": "automatizacion-archivos.html"
+  },
+  {
+    "nombre": "Consumo de APIs REST y Datos JSON",
+    "etiqueta": "Web y Datos",
+    "descripcion": "Conecta tus programas Python a internet para consultar APIs externas, procesar respuestas JSON y manejar errores.",
+    "enlace": "consumo-apis.html"
   }
 ]

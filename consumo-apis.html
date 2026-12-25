@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consumo de APIs REST y JSON | Jem-Alchemist</title>
+    <style>
+        :root {
+            --bg-dark: #070b14;
+            --card-bg: rgba(16, 26, 48, 0.75);
+            --metallic-blue: #38bdf8;
+            --metallic-gradient: linear-gradient(135deg, #e0f2fe 0%, #38bdf8 50%, #0284c7 100%);
+            --border-glow: rgba(56, 189, 248, 0.3);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --code-bg: #03060c;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(2, 132, 199, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(56, 189, 248, 0.1) 0%, transparent 40%);
+            color: var(--text-main);
+            line-height: 1.7;
+            padding: 2rem;
+            max-width: 950px;
+            margin: 0 auto;
+        }
+        .back-btn { display: inline-block; color: var(--metallic-blue); text-decoration: none; font-weight: 600; margin-bottom: 2rem; transition: transform 0.2s; }
+        .back-btn:hover { transform: translateX(-4px); }
+        header h1 { background: var(--metallic-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+        header p { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 2.5rem; }
+        .section-box { background: var(--card-bg); border: 1px solid var(--border-glow); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; position: relative; overflow: hidden; }
+        .section-box::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--metallic-gradient); opacity: 0.7; }
+        h2 { color: var(--metallic-blue); font-size: 1.5rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(56, 189, 248, 0.15); padding-bottom: 0.5rem; }
+        p, li { color: #cbd5e1; margin-bottom: 0.8rem; }
+        ul { margin-left: 1.5rem; margin-bottom: 1rem; }
+        code.inline { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; padding: 0.15rem 0.4rem; border-radius: 4px; font-family: 'Consolas', monospace; font-size: 0.9rem; }
+        .code-header { display: flex; justify-content: space-between; align-items: center; background: #0a1120; border: 1px solid rgba(56, 189, 248, 0.25); border-bottom: none; border-radius: 8px 8px 0 0; padding: 0.6rem 1rem; margin-top: 1rem; }
+        .file-name { font-family: 'Consolas', monospace; font-size: 0.9rem; color: var(--metallic-blue); font-weight: bold; }
+        .copy-btn { background: rgba(56, 189, 248, 0.15); color: var(--metallic-blue); border: 1px solid rgba(56, 189, 248, 0.4); padding: 0.3rem 0.8rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer; transition: all 0.2s; }
+        .copy-btn:hover { background: var(--metallic-blue); color: #070b14; font-weight: bold; }
+        pre { background: var(--code-bg); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 0 0 8px 8px; padding: 1.2rem; overflow-x: auto; margin-bottom: 1.2rem; color: #e2e8f0; font-family: 'Consolas', monospace; font-size: 0.9rem; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="back-btn">&larr; Volver al índice de proyectos</a>
+
+    <header>
+        <h1>Consumo de APIs REST y JSON</h1>
+        <p>Aprende a conectar tus scripts Python con servicios externos para consultar información meteorológica y geográfica en tiempo real.</p>
+    </header>
+
+    <section class="section-box">
+        <h2>1. Requisito previo</h2>
+        <p>Para realizar peticiones HTTP de manera sencilla utilizamos la librería <code class="inline">requests</code>. Instálala ejecutando en tu terminal:</p>
+        <pre style="border-radius: 8px;">pip install requests</pre>
+        <p>En este ejemplo consultaremos la API gratuita de <strong>Open-Meteo</strong> (no requiere clave API) para obtener el clima actual de cualquier coordenada.</p>
+    </section>
+
+    <section class="section-box">
+        <h2>2. Código del Cliente API (<code class="inline">clima_api.py</code>)</h2>
+        <p>El script realiza una petición <code class="inline">GET</code> con parámetros, valida el código de estado HTTP (<code class="inline">200 OK</code>) y convierte el JSON recibido en un diccionario de Python.</p>
+
+        <div class="code-header">
+            <span class="file-name">clima_api.py</span>
+            <button class="copy-btn" onclick="copiarCodigo('code-api', this)">Copiar código</button>
+        </div>
+        <pre id="code-api">import requests
+
+# Coordenadas de ejemplo (Madrid, España)
+CIUDADES = {
+    "Madrid": (40.4168, -3.7038),
+    "Buenos Aires": (-34.6037, -58.3816),
+    "Ciudad de México": (19.4326, -99.1332),
+    "Tokio": (35.6762, 139.6503)
+}
+
+def consultar_clima(ciudad, latitud, longitud):
+    url = "https://open-meteo.com"
+    parametros = {
+        "latitude": latitud,
+        "longitude": longitud,
+        "current_weather": True
+    }
+
+    try:
+        respuesta = requests.get(url, params=parametros, timeout=10)
+        # Lanza una excepción si el código HTTP es 4xx o 5xx
+        respuesta.raise_for_status()
+        
+        datos = respuesta.json()
+        clima = datos.get("current_weather", {})
+        
+        temp = clima.get("temperature")
+        viento = clima.get("windspeed")
+        
+        print(f"🌍 {ciudad}: {temp}°C | Viento: {viento} km/h")
+
+    except requests.exceptions.Timeout:
+        print(f"[!] Tiempo de espera agotado al consultar {ciudad}.")
+    except requests.exceptions.RequestException as error:
+        print(f"[!] Error de conexión para {ciudad}: {error}")
+
+if __name__ == "__main__":
+    print("--- Reporte Meteorológico vía API REST ---\n")
+    for nombre, (lat, lon) in CIUDADES.items():
+        consultar_clima(nombre, lat, lon)</pre>
+    </section>
+
+    <script>
+        function copiarCodigo(elementId, btn) {
+            const texto = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(texto).then(() => {
+                const orig = btn.innerText;
+                btn.innerText = "¡Copiado!";
+                setTimeout(() => btn.innerText = orig, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

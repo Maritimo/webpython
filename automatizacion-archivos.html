@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automatización de Archivos | Jem-Alchemist</title>
+    <style>
+        :root {
+            --bg-dark: #070b14;
+            --card-bg: rgba(16, 26, 48, 0.75);
+            --metallic-blue: #38bdf8;
+            --metallic-gradient: linear-gradient(135deg, #e0f2fe 0%, #38bdf8 50%, #0284c7 100%);
+            --border-glow: rgba(56, 189, 248, 0.3);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --code-bg: #03060c;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(2, 132, 199, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(56, 189, 248, 0.1) 0%, transparent 40%);
+            color: var(--text-main);
+            line-height: 1.7;
+            padding: 2rem;
+            max-width: 950px;
+            margin: 0 auto;
+        }
+        .back-btn { display: inline-block; color: var(--metallic-blue); text-decoration: none; font-weight: 600; margin-bottom: 2rem; transition: transform 0.2s; }
+        .back-btn:hover { transform: translateX(-4px); }
+        header h1 { background: var(--metallic-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+        header p { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 2.5rem; }
+        .section-box { background: var(--card-bg); border: 1px solid var(--border-glow); border-radius: 16px; padding: 2rem; margin-bottom: 2rem; position: relative; overflow: hidden; }
+        .section-box::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--metallic-gradient); opacity: 0.7; }
+        h2 { color: var(--metallic-blue); font-size: 1.5rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(56, 189, 248, 0.15); padding-bottom: 0.5rem; }
+        p, li { color: #cbd5e1; margin-bottom: 0.8rem; }
+        ul { margin-left: 1.5rem; margin-bottom: 1rem; }
+        code.inline { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; padding: 0.15rem 0.4rem; border-radius: 4px; font-family: 'Consolas', monospace; font-size: 0.9rem; }
+        .code-header { display: flex; justify-content: space-between; align-items: center; background: #0a1120; border: 1px solid rgba(56, 189, 248, 0.25); border-bottom: none; border-radius: 8px 8px 0 0; padding: 0.6rem 1rem; margin-top: 1rem; }
+        .file-name { font-family: 'Consolas', monospace; font-size: 0.9rem; color: var(--metallic-blue); font-weight: bold; }
+        .copy-btn { background: rgba(56, 189, 248, 0.15); color: var(--metallic-blue); border: 1px solid rgba(56, 189, 248, 0.4); padding: 0.3rem 0.8rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer; transition: all 0.2s; }
+        .copy-btn:hover { background: var(--metallic-blue); color: #070b14; font-weight: bold; }
+        pre { background: var(--code-bg); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 0 0 8px 8px; padding: 1.2rem; overflow-x: auto; margin-bottom: 1.2rem; color: #e2e8f0; font-family: 'Consolas', monospace; font-size: 0.9rem; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="back-btn">&larr; Volver al índice de proyectos</a>
+
+    <header>
+        <h1>Organizador Automático de Archivos</h1>
+        <p>Usa Python para limpiar y clasificar carpetas desordenadas (como tu carpeta de Descargas) en cuestión de milisegundos.</p>
+    </header>
+
+    <section class="section-box">
+        <h2>1. Módulos utilizados (Librería Estándar)</h2>
+        <p>No necesitas instalar nada con <code class="inline">pip</code>; este script utiliza dos módulos incluidos de serie en Python:</p>
+        <ul>
+            <li><code class="inline">pathlib.Path</code>: Permite trabajar con rutas de archivos de forma orientada a objetos, funcionando igual en Windows, Linux y macOS.</li>
+            <li><code class="inline">shutil</code>: Proporciona operaciones de alto nivel sobre archivos, como moverlos (<code class="inline">shutil.move</code>) o copiarlos entre directorios.</li>
+        </ul>
+    </section>
+
+    <section class="section-box">
+        <h2>2. Código Completo (<code class="inline">organizador.py</code>)</h2>
+        <p>El programa escanea una carpeta objetivo, detecta la extensión de cada archivo y lo mueve a su subcarpeta correspondiente. Si un archivo ya existe en el destino, le añade un contador para no sobrescribirlo.</p>
+
+        <div class="code-header">
+            <span class="file-name">organizador.py</span>
+            <button class="copy-btn" onclick="copiarCodigo('code-org', this)">Copiar código</button>
+        </div>
+        <pre id="code-org">from pathlib import Path
+import shutil
+
+# Diccionario de categorías y sus extensiones asociadas
+CATEGORIAS = {
+    "Imagenes": [".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"],
+    "Documentos": [".pdf", ".docx", ".doc", ".txt", ".xlsx", ".csv", ".pptx"],
+    "Videos": [".mp4", ".mkv", ".avi", ".mov"],
+    "Audio": [".mp3", ".wav", ".flac", ".ogg"],
+    "Comprimidos": [".zip", ".rar", ".7z", ".tar", ".gz"],
+    "Codigo_y_Scripts": [".py", ".js", ".html", ".css", ".json", ".sql"]
+}
+
+def obtener_categoria(extension):
+    extension = extension.lower()
+    for categoria, extensiones in CATEGORIAS.items():
+        if extension in extensiones:
+            return categoria
+    return "Otros"
+
+def organizar_carpeta(ruta_objetivo):
+    directorio = Path(ruta_objetivo)
+    
+    if not directorio.exists() or not directorio.is_dir():
+        print(f"[!] Error: La ruta '{directorio}' no existe o no es una carpeta.")
+        return
+
+    archivos_movidos = 0
+
+    for elemento in directorio.iterdir():
+        # Ignorar carpetas y el propio script si está dentro
+        if elemento.is_dir() or elemento.name == Path(__file__).name:
+            continue
+
+        categoria = obtener_categoria(elemento.suffix)
+        carpeta_destino = directorio / categoria
+        carpeta_destino.mkdir(exist_ok=True)
+
+        destino_final = carpeta_destino / elemento.name
+
+        # Evitar sobrescribir si ya existe un archivo con el mismo nombre
+        contador = 1
+        while destino_final.exists():
+            nuevo_nombre = f"{elemento.stem}_{contador}{elemento.suffix}"
+            destino_final = carpeta_destino / nuevo_nombre
+            contador += 1
+
+        shutil.move(str(elemento), str(destino_final))
+        print(f"[+] Movido: {elemento.name}  --->  {categoria}/")
+        archivos_movidos += 1
+
+    print(f"\n[*] Proceso finalizado. Total de archivos organizados: {archivos_movidos}")
+
+if __name__ == "__main__":
+    # Ejemplo: organizar una carpeta llamada 'Pruebas' en el directorio actual
+    # Cambia la ruta por ejemplo a: Path.home() / "Downloads"
+    carpeta_a_limpiar = Path("./carpeta_desordenada")
+    organizar_carpeta(carpeta_a_limpiar)</pre>
+    </section>
+
+    <script>
+        function copiarCodigo(elementId, btn) {
+            const texto = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(texto).then(() => {
+                const orig = btn.innerText;
+                btn.innerText = "¡Copiado!";
+                setTimeout(() => btn.innerText = orig, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

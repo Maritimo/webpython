@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Consola Interactiva Python | Jem-Alchemist</title>
-    <!-- Cargamos Pyodide para ejecutar Python real en el navegador -->
-    <script src="https://jsdelivr.net"></script>
     <style>
         :root {
             --bg-dark: #070b14;
@@ -281,7 +279,7 @@
                     <span>Consola de Salida</span>
                     <span class="status-badge" id="estado-motor">Inicializando Python...</span>
                 </div>
-                <pre id="consola">Esperando carga del entorno Python...</pre>
+                <pre id="consola">Descargando motor Python (puede tardar unos segundos la primera vez)...</pre>
             </div>
         </div>
     </div>
@@ -358,7 +356,6 @@ print(f"\\nNota media de la clase: {promedio:.2f}")`
         const btnEjecutar = document.getElementById('btn-ejecutar');
         const estadoMotor = document.getElementById('estado-motor');
 
-        // Cargar ejemplo seleccionado en el editor
         function cargarEjemplo() {
             const seleccion = document.getElementById('ejemplo-select').value;
             editor.value = ejemplos[seleccion];
@@ -368,7 +365,6 @@ print(f"\\nNota media de la clase: {promedio:.2f}")`
             consola.innerHTML = '';
         }
 
-        // Permitir usar la tecla Tab dentro del textarea
         editor.addEventListener('keydown', function(e) {
             if (e.key === 'Tab') {
                 e.preventDefault();
@@ -379,11 +375,28 @@ print(f"\\nNota media de la clase: {promedio:.2f}")`
             }
         });
 
-        // Inicializar Pyodide al cargar la página
+        function cargarScriptPyodide() {
+            return new Promise((resolve, reject) => {
+                const protocolo = "https://";
+                const dominio = "cdn.jsdelivr.net";
+                const ruta = "/pyodide/v0.26.4/full/";
+                const baseURL = protocolo + dominio + ruta;
+
+                const script = document.createElement('script');
+                script.src = baseURL + "pyodide.js";
+                script.onload = () => resolve(baseURL);
+                script.onerror = () => reject(new Error("No se pudo conectar con el CDN de Pyodide."));
+                document.head.appendChild(script);
+            });
+        }
+
         async function iniciarPyodide() {
             cargarEjemplo();
             try {
+                const indexURL = await cargarScriptPyodide();
+                
                 pyodideInstance = await loadPyodide({
+                    indexURL: indexURL,
                     stdout: (texto) => {
                         consola.innerHTML += texto + "\n";
                     },
@@ -391,17 +404,18 @@ print(f"\\nNota media de la clase: {promedio:.2f}")`
                         consola.innerHTML += `<span class="error-text">${texto}</span>\n`;
                     }
                 });
+
                 estadoMotor.textContent = "Listo (Python 3.12)";
                 btnEjecutar.disabled = false;
                 btnEjecutar.innerHTML = "&#9654; Ejecutar Código";
                 consola.textContent = "Motor Python listo. Pulsa 'Ejecutar Código' para ver el resultado.\n";
             } catch (err) {
                 estadoMotor.textContent = "Error de carga";
-                consola.innerHTML = `<span class="error-text">Error al cargar Pyodide: ${err}</span>`;
+                consola.innerHTML = `<span class="error-text">Error al cargar Python: ${err.message}</span>`;
+                console.error(err);
             }
         }
 
-        // Ejecutar el código del editor
         async function ejecutarPython() {
             if (!pyodideInstance) return;
             
