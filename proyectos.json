@@ -16,5 +16,11 @@
     "etiqueta": "Redes",
     "descripcion": "Aprende a crear sockets TCP en Python con un servidor multicomando y un cliente interactivo listo para ejecutar.",
     "enlace": "tcp-cliente-servidor.html"
+  },
+  {
+    "nombre": "Consola Interactiva y Editor Python Web",
+    "etiqueta": "Práctica",
+    "descripcion": "Escribe, modifica y ejecuta código Python directamente en tu navegador con ejemplos listos para probar.",
+    "enlace": "consola-python.html"
   }
 ]

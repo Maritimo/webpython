@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consola Interactiva Python | Jem-Alchemist</title>
+    <!-- Cargamos Pyodide para ejecutar Python real en el navegador -->
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        :root {
+            --bg-dark: #070b14;
+            --card-bg: rgba(16, 26, 48, 0.8);
+            --metallic-blue: #38bdf8;
+            --metallic-gradient: linear-gradient(135deg, #e0f2fe 0%, #38bdf8 50%, #0284c7 100%);
+            --border-glow: rgba(56, 189, 248, 0.35);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --editor-bg: #03060c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(2, 132, 199, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.1) 0%, transparent 40%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            display: inline-block;
+            color: var(--metallic-blue);
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s;
+        }
+
+        .back-btn:hover {
+            transform: translateX(-4px);
+        }
+
+        header h1 {
+            background: var(--metallic-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin-bottom: 0.4rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .workspace {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        .workspace::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--metallic-gradient);
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .selector-group {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        label {
+            color: var(--metallic-blue);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        select {
+            background: #0a1120;
+            color: #ffffff;
+            border: 1px solid var(--border-glow);
+            padding: 0.55rem 1rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        select:focus {
+            border-color: var(--metallic-blue);
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .btn-run {
+            background: var(--metallic-gradient);
+            color: #040812;
+            border: none;
+            padding: 0.6rem 1.4rem;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+
+        .btn-run:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
+        }
+
+        .btn-run:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-clear {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--metallic-blue);
+            border: 1px solid var(--border-glow);
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-clear:hover {
+            background: rgba(56, 189, 248, 0.2);
+        }
+
+        .panes {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+
+        @media (max-width: 800px) {
+            .panes {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pane-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pane-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        textarea#editor {
+            width: 100%;
+            height: 360px;
+            background: var(--editor-bg);
+            color: #e0f2fe;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 10px;
+            padding: 1rem;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            resize: vertical;
+            outline: none;
+            tab-size: 4;
+        }
+
+        textarea#editor:focus {
+            border-color: var(--metallic-blue);
+        }
+
+        pre#consola {
+            width: 100%;
+            height: 360px;
+            background: #020408;
+            color: #4ade80;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 10px;
+            padding: 1rem;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .error-text {
+            color: #f87171;
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+            color: var(--metallic-blue);
+        }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="back-btn">&larr; Volver al índice de proyectos</a>
+
+    <header>
+        <h1>Laboratorio Interactivo Python</h1>
+        <p>Selecciona un programa de ejemplo, edita el código libremente y ejecútalo en tiempo real.</p>
+    </header>
+
+    <div class="workspace">
+        <div class="toolbar">
+            <div class="selector-group">
+                <label for="ejemplo-select">Cargar ejemplo:</label>
+                <select id="ejemplo-select" onchange="cargarEjemplo()">
+                    <option value="hola">1. Hola Mundo y Variables</option>
+                    <option value="bucles">2. Bucles y Tabla de Multiplicar</option>
+                    <option value="listas">3. Listas y Comprensión de Listas</option>
+                    <option value="funciones">4. Funciones y Números Primos</option>
+                    <option value="diccionarios">5. Diccionarios y Estadísticas</option>
+                </select>
+            </div>
+
+            <div class="actions">
+                <button class="btn-clear" onclick="limpiarConsola()">Limpiar consola</button>
+                <button class="btn-run" id="btn-ejecutar" onclick="ejecutarPython()" disabled>
+                    &#9654; Cargando motor...
+                </button>
+            </div>
+        </div>
+
+        <div class="panes">
+            <div class="pane-box">
+                <div class="pane-title">
+                    <span>Editor de Código (main.py)</span>
+                    <span>Tab soportado</span>
+                </div>
+                <textarea id="editor" spellcheck="false"></textarea>
+            </div>
+
+            <div class="pane-box">
+                <div class="pane-title">
+                    <span>Consola de Salida</span>
+                    <span class="status-badge" id="estado-motor">Inicializando Python...</span>
+                </div>
+                <pre id="consola">Esperando carga del entorno Python...</pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ejemplos = {
+            hola: `# Ejemplo 1: Variables y f-strings
+nombre = "Jem-Alchemist"
+version = 3.12
+lenguaje = "Python"
+
+print(f"¡Hola! Bienvenido al laboratorio de {nombre}.")
+print(f"Estás ejecutando {lenguaje} {version} directamente en tu navegador.")
+
+# Operaciones básicas
+a = 15
+b = 4
+print(f"Suma: {a + b} | División entera: {a // b} | Potencia: {a ** 2}")`,
+
+            bucles: `# Ejemplo 2: Bucle for y tabla de multiplicar
+numero = 7
+print(f"--- Tabla de multiplicar del {numero} ---")
+
+for i in range(1, 11):
+    resultado = numero * i
+    print(f"{numero} x {i:2d} = {resultado}")`,
+
+            listas: `# Ejemplo 3: Manipulación de listas
+numeros = [12, 5, 8, 21, 34, 3, 18, 9]
+
+# Filtrar números pares usando List Comprehension
+pares = [n for n in numeros if n % 2 == 0]
+ordenados = sorted(numeros)
+
+print("Lista original:", numeros)
+print("Números pares:", pares)
+print("Lista ordenada:", ordenados)
+print("Suma total:", sum(numeros))`,
+
+            funciones: `# Ejemplo 4: Función para detectar números primos
+def es_primo(n):
+    if n < 2:
+        return False
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+
+primos = [num for num in range(1, 51) if es_primo(num)]
+print("Números primos entre 1 y 50:")
+print(primos)`,
+
+            diccionarios: `# Ejemplo 5: Diccionarios y cálculo de promedios
+notas_alumnos = {
+    "Ana": 9.2,
+    "Carlos": 7.5,
+    "Elena": 8.8,
+    "David": 6.4,
+    "Lucía": 9.7
+}
+
+print("Listado de calificaciones:")
+for alumno, nota in notas_alumnos.items():
+    estado = "Aprobado" if nota >= 7 else "Repaso"
+    print(f" - {alumno}: {nota} ({estado})")
+
+promedio = sum(notas_alumnos.values()) / len(notas_alumnos)
+print(f"\\nNota media de la clase: {promedio:.2f}")`
+        };
+
+        let pyodideInstance = null;
+        const editor = document.getElementById('editor');
+        const consola = document.getElementById('consola');
+        const btnEjecutar = document.getElementById('btn-ejecutar');
+        const estadoMotor = document.getElementById('estado-motor');
+
+        // Cargar ejemplo seleccionado en el editor
+        function cargarEjemplo() {
+            const seleccion = document.getElementById('ejemplo-select').value;
+            editor.value = ejemplos[seleccion];
+        }
+
+        function limpiarConsola() {
+            consola.innerHTML = '';
+        }
+
+        // Permitir usar la tecla Tab dentro del textarea
+        editor.addEventListener('keydown', function(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const inicio = this.selectionStart;
+                const fin = this.selectionEnd;
+                this.value = this.value.substring(0, inicio) + "    " + this.value.substring(fin);
+                this.selectionStart = this.selectionEnd = inicio + 4;
+            }
+        });
+
+        // Inicializar Pyodide al cargar la página
+        async function iniciarPyodide() {
+            cargarEjemplo();
+            try {
+                pyodideInstance = await loadPyodide({
+                    stdout: (texto) => {
+                        consola.innerHTML += texto + "\n";
+                    },
+                    stderr: (texto) => {
+                        consola.innerHTML += `<span class="error-text">${texto}</span>\n`;
+                    }
+                });
+                estadoMotor.textContent = "Listo (Python 3.12)";
+                btnEjecutar.disabled = false;
+                btnEjecutar.innerHTML = "&#9654; Ejecutar Código";
+                consola.textContent = "Motor Python listo. Pulsa 'Ejecutar Código' para ver el resultado.\n";
+            } catch (err) {
+                estadoMotor.textContent = "Error de carga";
+                consola.innerHTML = `<span class="error-text">Error al cargar Pyodide: ${err}</span>`;
+            }
+        }
+
+        // Ejecutar el código del editor
+        async function ejecutarPython() {
+            if (!pyodideInstance) return;
+            
+            limpiarConsola();
+            const codigo = editor.value;
+            
+            try {
+                await pyodideInstance.runPythonAsync(codigo);
+            } catch (error) {
+                consola.innerHTML += `<span class="error-text">${error}</span>\n`;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', iniciarPyodide);
+    </script>
+
+</body>
+</html>
