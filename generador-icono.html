@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversor a icon.png (512x512)</title>
+  <style>
+    body {
+      margin: 0; font-family: system-ui, sans-serif; background: #090d16; color: #f8fafc;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 20px; text-align: center;
+    }
+    .box {
+      background: #111827; border: 1px solid #334155; border-radius: 20px;
+      padding: 24px; max-width: 400px; width: 100%; box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+    }
+    h2 { margin-top: 0; font-size: 1.3rem; }
+    canvas {
+      width: 220px; height: 220px; border-radius: 24px; border: 2px dashed #3b82f6;
+      background: #060913; margin: 16px auto; display: block;
+    }
+    .controls { display: flex; flex-direction: column; gap: 12px; text-align: left; margin-bottom: 16px; }
+    label { font-size: 0.85rem; color: #94a3b8; display: flex; justify-content: space-between; align-items: center; }
+    input[type="file"] { width: 100%; color: #cbd5e1; margin-bottom: 10px; }
+    button {
+      width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 1rem;
+      font-weight: 700; color: white; background: linear-gradient(135deg, #3b82f6, #2563eb);
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>Crear icon.png (512x512)</h2>
+  <input type="file" id="inpImg" accept="image/*">
+  
+  <canvas id="canvas" width="512" height="512"></canvas>
+
+  <div class="controls">
+    <label>
+      Color de fondo:
+      <input type="color" id="bgColor" value="#0f172a">
+    </label>
+    <label>
+      Margen seguro Android:
+      <input type="range" id="paddingRange" min="0" max="100" value="40">
+    </label>
+  </div>
+
+  <button id="btnDescargar" disabled onclick="descargarPNG()">⬇️ Descargar icon.png</button>
+</div>
+
+<script>
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+  const inpImg = document.getElementById("inpImg");
+  const bgColor = document.getElementById("bgColor");
+  const paddingRange = document.getElementById("paddingRange");
+  let imagenCargada = null;
+
+  function dibujarIcono() {
+    ctx.clearRect(0, 0, 512, 512);
+    
+    // Fondo sólido obligatorio para Android
+    ctx.fillStyle = bgColor.value;
+    ctx.fillRect(0, 0, 512, 512);
+
+    if (!imagenCargada) return;
+
+    const pad = parseInt(paddingRange.value, 10);
+    const area = 512 - (pad * 2);
+
+    // Recorte cuadrado centrado (aspect-fill)
+    const minLado = Math.min(imagenCargada.width, imagenCargada.height);
+    const sx = (imagenCargada.width - minLado) / 2;
+    const sy = (imagenCargada.height - minLado) / 2;
+
+    ctx.drawImage(imagenCargada, sx, sy, minLado, minLado, pad, pad, area, area);
+  }
+
+  inpImg.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        imagenCargada = img;
+        dibujarIcono();
+        document.getElementById("btnDescargar").disabled = false;
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  bgColor.addEventListener("input", dibujarIcono);
+  paddingRange.addEventListener("input", dibujarIcono);
+
+  function descargarPNG() {
+    const enlace = document.createElement("a");
+    enlace.download = "icon.png";
+    enlace.href = canvas.toDataURL("image/png");
+    enlace.click();
+  }
+
+  dibujarIcono();
+</script>
+</body>
+</html>
